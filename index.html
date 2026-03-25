@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>住まいと暮らしチェック（志木モデル）</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --text:#1f2937;
+      --sub:#667085;
+      --line:#dbe3ef;
+      --primary:#0b5fff;
+      --primary-dark:#083ea8;
+      --soft:#eef4ff;
+      --soft-line:#d7e3ff;
+      --ok-bg:#eef9f1;
+      --ok-text:#1f7a3f;
+      --mild-bg:#f4fbf5;
+      --mild-text:#2f7d4c;
+      --mid-bg:#fff7e7;
+      --mid-text:#a56400;
+      --warn-bg:#fff0dc;
+      --warn-text:#9a5c00;
+      --high-bg:#fdecec;
+      --high-text:#c62828;
+      --shadow:0 12px 32px rgba(15,23,42,.08);
+      --radius:24px;
+    }
+
+    *{box-sizing:border-box}
+
+    html,body{
+      margin:0;
+      padding:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;
+      line-height:1.8;
+      -webkit-text-size-adjust:100%;
+    }
+
+    body{
+      min-height:100vh;
+    }
+
+    .wrap{
+      max-width:980px;
+      margin:0 auto;
+      padding:16px 14px 42px;
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:22px 20px;
+      margin-bottom:16px;
+    }
+
+    .hidden{
+      display:none !important;
+    }
+
+    .badge{
+      display:inline-block;
+      padding:8px 12px;
+      border-radius:999px;
+      background:var(--soft);
+      color:var(--primary-dark);
+      font-size:14px;
+      font-weight:800;
+      margin-bottom:12px;
+    }
+
+    h1{
+      margin:0 0 10px;
+      font-size:30px;
+      line-height:1.3;
+      letter-spacing:.01em;
+    }
+
+    h2{
+      margin:0 0 12px;
+      font-size:24px;
+      line-height:1.4;
+    }
+
+    p{
+      margin:0 0 10px;
+      font-size:16px;
+    }
+
+    .muted{
+      color:var(--sub);
+      font-size:14px;
+    }
+
+    .intro-box{
+      background:#f8fbff;
+      border:1px solid var(--soft-line);
+      border-radius:18px;
+      padding:16px;
+      margin-top:12px;
+    }
+
+    .mode-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:14px;
+    }
+
+    .mode-btn,
+    .answer-btn,
+    .nav-btn,
+    .copy-btn,
+    .link-btn{
+      appearance:none;
+      border:none;
+      border-radius:18px;
+      min-height:60px;
+      padding:14px 18px;
+      font-size:18px;
+      font-weight:800;
+      cursor:pointer;
+      width:100%;
+      text-align:center;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .mode-btn{
+      background:#eef2f7;
+      color:#334155;
+      border:2px solid transparent;
+    }
+
+    .mode-btn.active{
+      background:var(--soft);
+      color:var(--primary-dark);
+      border-color:#bfd2ff;
+    }
+
+    .progress-wrap{
+      margin-bottom:16px;
+    }
+
+    .progress-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:10px;
+      font-size:15px;
+      font-weight:800;
+    }
+
+    .progress-bar{
+      height:12px;
+      width:100%;
+      background:#e7edf7;
+      border-radius:999px;
+      overflow:hidden;
+    }
+
+    .progress-fill{
+      height:100%;
+      width:0%;
+      background:var(--primary);
+      transition:width .2s ease;
+    }
+
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-bottom:12px;
+    }
+
+    .chip{
+      display:inline-block;
+      padding:7px 11px;
+      border-radius:999px;
+      background:#f2f5fb;
+      color:#334155;
+      font-size:13px;
+      font-weight:800;
+    }
+
+    .question-text{
+      font-size:24px;
+      line-height:1.55;
+      font-weight:800;
+      margin:12px 0 14px;
+      letter-spacing:.01em;
+    }
+
+    .answer-note{
+      font-size:14px;
+      color:var(--sub);
+      margin-bottom:14px;
+    }
+
+    .answer-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+
+    .answer-btn{
+      min-height:82px;
+      border:2px solid var(--line);
+      background:#fff;
+      color:var(--text);
+      font-size:24px;
+      letter-spacing:.02em;
+    }
+
+    .answer-btn small{
+      display:block;
+      font-size:13px;
+      font-weight:500;
+      color:var(--sub);
+      margin-top:4px;
+      line-height:1.45;
+    }
+
+    .answer-btn.active{
+      border-color:var(--primary);
+      background:var(--soft);
+      color:var(--primary-dark);
+    }
+
+    .nav-row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:18px;
+    }
+
+    .nav-btn{
+      flex:1;
+      min-height:56px;
+      font-size:16px;
+    }
+
+    .nav-btn.primary,
+    .copy-btn,
+    .link-btn.primary{
+      background:var(--primary);
+      color:#fff;
+    }
+
+    .nav-btn.secondary,
+    .link-btn.secondary{
+      background:#eef2f7;
+      color:#334155;
+      border:1px solid #d9e2ee;
+    }
+
+    .nav-btn:disabled{
+      opacity:.45;
+      cursor:default;
+    }
+
+    .judge-badge{
+      display:inline-block;
+      padding:12px 16px;
+      border-radius:16px;
+      font-size:20px;
+      font-weight:800;
+      margin:8px 0 10px;
+      line-height:1.5;
+    }
+
+    .judge-1{background:var(--ok-bg);color:var(--ok-text)}
+    .judge-2{background:var(--mild-bg);color:var(--mild-text)}
+    .judge-3{background:var(--mid-bg);color:var(--mid-text)}
+    .judge-4{background:var(--warn-bg);color:var(--warn-text)}
+    .judge-5{background:var(--high-bg);color:var(--high-text)}
+
+    .section-title{
+      font-size:20px;
+      font-weight:800;
+      margin:0 0 12px;
+      line-height:1.5;
+    }
+
+    .pill-list{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+
+    .pill{
+      padding:10px 12px;
+      border-radius:999px;
+      background:#eef4ff;
+      color:#214b9a;
+      font-size:14px;
+      font-weight:800;
+      line-height:1.5;
+    }
+
+    .lines{
+      margin:0;
+      padding-left:22px;
+      font-size:16px;
+      line-height:1.8;
+    }
+
+    .lines li{
+      margin-bottom:8px;
+    }
+
+    .ai-box{
+      margin-top:12px;
+      padding:16px;
+      background:var(--soft);
+      border-radius:16px;
+      min-height:120px;
+      white-space:pre-wrap;
+      font-size:16px;
+      line-height:1.85;
+    }
+
+    .copy-textarea{
+      width:100%;
+      min-height:240px;
+      border:2px solid var(--soft-line);
+      border-radius:16px;
+      padding:14px;
+      background:#fff;
+      font-size:15px;
+      line-height:1.75;
+      color:var(--text);
+      resize:vertical;
+    }
+
+    .copy-msg{
+      font-size:14px;
+      font-weight:800;
+      color:var(--primary-dark);
+      min-height:24px;
+      margin-top:8px;
+    }
+
+    .link-card,
+    .video-card,
+    .channel-card{
+      background:#f8fafc;
+      border:1px solid #e2e8f0;
+      border-radius:18px;
+      padding:16px;
+      margin-top:10px;
+      overflow:hidden;
+    }
+
+    .link-title,
+    .video-title{
+      font-size:18px;
+      font-weight:800;
+      margin-bottom:6px;
+    }
+
+    .tiny{
+      font-size:13px;
+      color:var(--sub);
+      margin-top:8px;
+    }
+
+    .channel-banner{
+      position:relative;
+      min-height:140px;
+      border-radius:18px;
+      overflow:hidden;
+      background:
+        linear-gradient(135deg, rgba(11,91,255,.88), rgba(8,62,168,.86)),
+        linear-gradient(135deg, #c9d9ff, #eaf1ff);
+      display:flex;
+      align-items:flex-end;
+      padding:18px;
+      color:#fff;
+    }
+
+    .channel-banner::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255,255,255,.22), transparent 30%),
+        radial-gradient(circle at 85% 35%, rgba(255,255,255,.14), transparent 28%),
+        radial-gradient(circle at 70% 85%, rgba(255,255,255,.10), transparent 26%);
+      pointer-events:none;
+    }
+
+    .channel-content{
+      position:relative;
+      z-index:1;
+    }
+
+    .channel-label{
+      font-size:13px;
+      font-weight:800;
+      opacity:.92;
+      margin-bottom:6px;
+    }
+
+    .channel-name{
+      font-size:24px;
+      font-weight:900;
+      line-height:1.35;
+      margin:0 0 6px;
+    }
+
+    .channel-sub{
+      font-size:14px;
+      opacity:.95;
+      margin:0;
+      line-height:1.6;
+    }
+
+    @media (max-width:720px){
+      h1{font-size:26px}
+      h2{font-size:22px}
+      .question-text{font-size:22px}
+      .mode-grid,
+      .answer-grid{grid-template-columns:1fr}
+      .nav-row{flex-direction:column}
+      .wrap{padding-bottom:32px}
+      .channel-name{font-size:21px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section id="startPage" class="card">
+      <div class="badge">志木モデル</div>
+      <h1>住まいと暮らしチェック</h1>
+      <p>住まい・暮らし・健康・人とのつながり・お金・将来への不安を、30問で確認します。</p>
+      <p class="muted">高齢者本人でも家族でも使いやすいように、1問ずつ、はい・いいえで答える形にしています。</p>
+
+      <div class="intro-box">
+        <p><strong>このチェックの目的</strong></p>
+        <p class="muted">今どんな不安が出ているかを整理し、まずどこへ相談するとよいかを見つけるためのチェックです。</p>
+      </div>
+
+      <div class="intro-box">
+        <p><strong>結果画面で出るもの</strong></p>
+        <p class="muted">総合判定、特に気になる部分、このままの見通し、まずしてほしいこと、必要に応じて考えたい支援、LINE送信用コメント、関連動画欄、町内会LINE、YouTubeチャンネル案内を表示します。</p>
+      </div>
+
+      <div class="intro-box">
+        <p><strong>チェックする人</strong></p>
+        <div class="mode-grid">
+          <button id="modeSelfBtn" class="mode-btn active" type="button" onclick="setMode('self')">本人として答える</button>
+          <button id="modeFamilyBtn" class="mode-btn" type="button" onclick="setMode('family')">家族として答える</button>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="nav-btn primary" type="button" onclick="startCheck()">チェックを始める</button>
+      </div>
+    </section>
+
+    <section id="questionPage" class="card hidden">
+      <div class="progress-wrap">
+        <div class="progress-head">
+          <span id="progressText">1 / 30</span>
+          <span id="domainText">生活機能</span>
+        </div>
+        <div class="progress-bar">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="chips">
+        <span id="riskChip" class="chip">生活機能低下</span>
+        <span id="importantChip" class="chip">通常項目</span>
+      </div>
+
+      <div id="questionText" class="question-text"></div>
+      <div class="answer-note">あてはまる時は「はい」、今のところ心配がなければ「いいえ」を選んでください。</div>
+
+      <div id="answerGrid" class="answer-grid"></div>
+
+      <div class="nav-row">
+        <button id="prevBtn" class="nav-btn secondary" type="button" onclick="prevQuestion()">前へ</button>
+        <button id="nextBtn" class="nav-btn primary" type="button" onclick="nextQuestion()" disabled>次へ</button>
+      </div>
+    </section>
+
+    <section id="resultPage" class="hidden">
+      <div class="card">
+        <h2>結果</h2>
+        <div class="muted">総合判定</div>
+        <div id="judgeText" class="judge-badge judge-1">今のところ目立った心配はありません</div>
+        <p id="riskLead"></p>
+      </div>
+
+      <div class="card">
+        <div class="section-title">特に気になる部分</div>
+        <div id="topDomains" class="pill-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">このままの見通し</div>
+        <ul id="futureList" class="lines"></ul>
+      </div>
+
+      <div class="card">
+        <div class="section-title">まずしてほしいこと</div>
+        <ul id="adviceList" class="lines"></ul>
+      </div>
+
+      <div class="card">
+        <div class="section-title">必要に応じて考えたい支援</div>
+        <ul id="flowList" class="lines"></ul>
+      </div>
+
+      <div class="card">
+        <div class="section-title">気になった回答</div>
+        <ul id="answerList" class="lines"></ul>
+      </div>
+
+      <div class="card">
+        <div class="section-title">AIコメント</div>
+        <div id="aiComment" class="ai-box">AIコメントは、後から連携して表示します。</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">LINE送信用コメント</div>
+        <p class="muted">下の文章は、そのままコピーしてLINEで専門職へ送れる形です。</p>
+        <textarea id="lineComment" class="copy-textarea" readonly></textarea>
+        <button class="copy-btn" type="button" onclick="copyLineComment()">LINE送信用コメントをコピー</button>
+        <div id="copyMessage" class="copy-msg"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">相談・連絡先</div>
+
+        <div class="link-card">
+          <div class="link-title">町内会LINE</div>
+          <p class="tiny">電話で伝えにくい時は、LINEから連絡できます。</p>
+          <div class="nav-row">
+            <a class="link-btn primary" href="https://lin.ee/kf5lGQ5" target="_blank" rel="noopener noreferrer">町内会LINEを開く</a>
+          </div>
+        </div>
+
+        <div class="link-card">
+          <div class="link-title">まずは地域包括支援センターへ</div>
+          <p class="tiny">社会福祉士を中心に今の状況を整理し、必要に応じて介護・医療・住まい・法律・お金の相談につないでいく入口です。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">関連動画</div>
+        <div id="videoArea"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">志木モデルYouTubeチャンネル</div>
+        <a href="https://www.youtube.com/@Shiki-Model" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+          <div class="channel-banner">
+            <div class="channel-content">
+              <div class="channel-label">YouTube</div>
+              <div class="channel-name">志木モデルYouTubeチャンネル</div>
+              <p class="channel-sub">住まいと暮らしの変化、空き家予防、早めの整理について発信しています。</p>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="card">
+        <div class="nav-row">
+          <button class="nav-btn secondary" type="button" onclick="restartCheck()">最初からやり直す</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    var currentMode = 'self';
+    var currentIndex = 0;
+    var answers = new Array(30).fill(null);
+    var latestResult = null;
+
+    var QUESTIONS = [
+      { id:1, domain:'生活機能', risk:'生活機能低下', important:false, weight:1.0, concern:'家の中のことが回りにくくなっています', text:'家の中の段差や階段が、前より負担に感じますか。' },
+      { id:2, domain:'生活機能', risk:'生活機能低下', important:false, weight:1.0, concern:'家の中のことが回りにくくなっています', text:'掃除や片づけを、前より後回しにしやすくなっていますか。' },
+      { id:3, domain:'生活機能', risk:'生活機能低下', important:true, weight:1.2, concern:'日常の動きに負担が出ています', text:'ゴミ出しが負担で、出せない日が増えていますか。' },
+      { id:4, domain:'生活機能', risk:'生活機能低下', important:true, weight:1.2, concern:'暮らしを続ける力が弱り始めています', text:'買い物に行くのが負担で、必要な物が足りないことがありますか。' },
+      { id:5, domain:'健康', risk:'健康悪化', important:true, weight:1.2, concern:'通院や健康管理に不安があります', text:'通院や薬の準備を、面倒に感じることがありますか。' },
+      { id:6, domain:'健康', risk:'健康悪化', important:true, weight:1.2, concern:'体調の変化が暮らしに影響しています', text:'体のだるさや疲れで、家の中でも動くのがおっくうになることがありますか。' },
+
+      { id:7, domain:'人間関係・孤立', risk:'孤立', important:false, weight:1.0, concern:'人とのつながりが弱り始めています', text:'近所や知人と話す機会が、前より減っていますか。' },
+      { id:8, domain:'人間関係・孤立', risk:'孤立', important:true, weight:1.2, concern:'ひとりで抱え込みやすい状態です', text:'困った時に相談できる相手が少ないと感じますか。' },
+      { id:9, domain:'人間関係・孤立', risk:'家族関係', important:false, weight:1.0, concern:'家族で共有できていないことがあります', text:'家族に本音や困りごとを言いにくいと感じますか。' },
+      { id:10, domain:'人間関係・孤立', risk:'孤立', important:true, weight:1.2, concern:'外に出る機会が減っています', text:'外出する回数が、前より少なくなっていますか。' },
+      { id:11, domain:'人間関係・孤立', risk:'孤立', important:false, weight:1.0, concern:'ひとりで抱え込みやすい状態です', text:'ひとりで過ごす時間が長く、気持ちが内向きになりやすいですか。' },
+      { id:12, domain:'人間関係・孤立', risk:'家族関係', important:true, weight:1.2, concern:'緊急時の備えに不安があります', text:'緊急時に誰へ連絡すればよいか、不安を感じますか。' },
+
+      { id:13, domain:'生活機能', risk:'生活機能低下', important:true, weight:1.5, concern:'日常の動きに負担が出ています', text:'食事の準備や後片づけを、前より負担に感じますか。' },
+      { id:14, domain:'生活機能', risk:'生活機能低下', important:true, weight:1.5, concern:'暮らしを続ける力が弱り始めています', text:'洗濯や入浴など、身の回りのことを後回しにすることがありますか。' },
+      { id:15, domain:'生活機能', risk:'生活機能低下', important:true, weight:1.5, concern:'整理や管理が難しくなっています', text:'薬や書類の管理が乱れ、どこに何があるか分かりにくくなっていますか。' },
+      { id:16, domain:'お金', risk:'経済不安', important:true, weight:1.5, concern:'お金や手続きの負担が出ています', text:'支払い、手続き、提出物などを後回しにしてしまうことがありますか。' },
+      { id:17, domain:'お金', risk:'経済不安', important:true, weight:1.5, concern:'支払いや書類整理に負担が出ています', text:'郵便物や請求書を、開けずに置いたままにしてしまうことがありますか。' },
+      { id:18, domain:'住宅・相続', risk:'空き家化', important:true, weight:1.5, concern:'家の管理が後回しになりやすい状態です', text:'家の手入れや修理が必要だと思っていても、そのままになっていますか。' },
+
+      { id:19, domain:'お金', risk:'経済不安', important:true, weight:2.0, concern:'大切な物の管理に不安があります', text:'通帳、印鑑、保険証書など、大切な物の管理に不安がありますか。' },
+      { id:20, domain:'住宅・相続', risk:'相続トラブル', important:true, weight:2.0, concern:'家の今後を決める準備が不足しています', text:'家の名義や相続のことを、家族でまだ整理できていませんか。' },
+      { id:21, domain:'お金', risk:'経済不安', important:true, weight:2.0, concern:'住まいに関わるお金の不安があります', text:'固定資産税や保険料など、住まいに関わる支払いに不安がありますか。' },
+      { id:22, domain:'お金', risk:'経済不安', important:false, weight:2.0, concern:'お金のことを話しにくい状態です', text:'お金のことを、家族や相談先に話しにくいと感じますか。' },
+      { id:23, domain:'住宅・相続', risk:'相続トラブル', important:true, weight:2.0, concern:'書類整理に不安があります', text:'契約書や権利書など、住まいに関する大事な書類が整理できていませんか。' },
+      { id:24, domain:'健康', risk:'健康悪化', important:true, weight:2.0, concern:'今後の判断に不安があります', text:'体のことやもの忘れのことで、今後の判断に不安を感じることがありますか。' },
+
+      { id:25, domain:'健康', risk:'空き家化', important:true, weight:2.5, concern:'家の管理が止まりやすい心配があります', text:'転倒や入院があった時、この家の管理が止まってしまう不安がありますか。' },
+      { id:26, domain:'終活', risk:'家族関係', important:true, weight:2.5, concern:'家族で今後を話し合えていない心配があります', text:'もしもの時、この家をどうするか家族で話し合えていませんか。' },
+      { id:27, domain:'終活', risk:'家族関係', important:true, weight:2.5, concern:'今後に向けた整理が不足しています', text:'連絡先、介護、住まいについての希望などを、整理して残せていませんか。' },
+      { id:28, domain:'終活', risk:'空き家化', important:true, weight:2.5, concern:'家だけが残ってしまう心配があります', text:'亡くなった後や施設に入った後、この家がそのまま残ってしまう不安がありますか。' },
+      { id:29, domain:'住宅・相続', risk:'空き家化', important:true, weight:2.5, concern:'空き家につながりやすい心配があります', text:'このままだと、この家が空き家になりやすいと感じますか。' },
+      { id:30, domain:'終活', risk:'家族関係', important:true, weight:2.5, concern:'今のうちの準備が必要な状態です', text:'今のうちに準備しないと、家族が困る不安がありますか。' }
+    ];
+
+    var RISK_TEXTS = {
+      '生活機能低下': {
+        future:'暮らしの負担が増えるおそれがあります。',
+        first:'まずは地域包括支援センターに相談し、今どこに負担が出ているかを整理します。'
+      },
+      '健康悪化': {
+        future:'通院や健康管理が止まりやすくなるおそれがあります。',
+        first:'まずは地域包括支援センターに相談し、体調と暮らしの両方を整理します。'
+      },
+      '孤立': {
+        future:'ひとりで抱え込みやすくなるおそれがあります。',
+        first:'まずは地域包括支援センターに相談し、見守りやつながりの持ち方を整理します。'
+      },
+      '経済不安': {
+        future:'支払いや手続きの負担が重くなるおそれがあります。',
+        first:'まずは地域包括支援センターに相談し、お金や手続きの不安を整理します。'
+      },
+      '相続トラブル': {
+        future:'家の整理が後回しになり、家族の負担が大きくなるおそれがあります。',
+        first:'まずは地域包括支援センターに相談し、住まいと相続の整理状況を確認します。'
+      },
+      '空き家化': {
+        future:'家の管理が止まり、空き家につながりやすくなるおそれがあります。',
+        first:'まずは地域包括支援センターに相談し、家の管理が止まりそうな要因を整理します。'
+      },
+      '家族関係': {
+        future:'家族だけでは抱えにくくなるかもしれません。',
+        first:'まずは地域包括支援センターに相談し、家族で共有できていないことを整理します。'
+      }
+    };
+
+    var JUDGE_MASTER = [
+      { min:0, max:3.9, text:'今のところ目立った心配はありません', className:'judge-1', lead:'今すぐ大きな心配が高いとは限りません。今の状態を保ちながら、小さな変化を見過ごさないことが大切です。' },
+      { min:4, max:7.9, text:'小さな変化が見られます', className:'judge-2', lead:'大きな崩れではなくても、少しずつ負担が出始めている可能性があります。' },
+      { min:8, max:12.9, text:'見守りと早めの整理を考えたい段階です', className:'judge-3', lead:'暮らしの中にいくつか変化が見られます。今のうちに状況を整理しておくと安心です。' },
+      { min:13, max:17.9, text:'相談を考えたい段階です', className:'judge-4', lead:'ひとりや家族だけで抱え込まず、相談先につながることが大切です。' },
+      { min:18, max:999, text:'早めの対応が必要です', className:'judge-5', lead:'支援を早めに考えた方がよい状態です。まず状況を整理し、必要な支援につないでいくことが大切です。' }
+    ];
+
+    var SUPPORT_LINES = [
+      '日常生活の負担が大きい時は、介護認定を考えます。',
+      '通院や体調の不安がある時は、医療や保健師との相談を考えます。',
+      '家の管理や相続の不安がある時は、住まい相談や法律相談を考えます。',
+      'お金や手続きの不安がある時は、家計相談や社会福祉協議会との相談を考えます。',
+      '家族で共有できていないことがある時は、家族での整理を考えます。'
+    ];
+
+    var VIDEO_MAP = {
+      '生活機能低下': [
+        { title:'掃除や片づけが急に難しくなったら', url:'' },
+        { title:'買い物に行けない生活は危険信号', url:'' }
+      ],
+      '健康悪化': [
+        { title:'通院が止まった時に家で起きること', url:'' },
+        { title:'もの忘れが増えた時、家族が見るべき点', url:'' }
+      ],
+      '孤立': [
+        { title:'ひとりで抱え込む前に相談先を知る', url:'' },
+        { title:'外出が減り始めると心の変化', url:'' }
+      ],
+      '経済不安': [
+        { title:'請求書を放置していませんか', url:'' },
+        { title:'お金の不安が家の放置につながる', url:'' }
+      ],
+      '相続トラブル': [
+        { title:'名義が誰かわからない家は危ない', url:'' },
+        { title:'相続の話を先延ばしにすると困ること', url:'' }
+      ],
+      '空き家化': [
+        { title:'空き家になる前に家族で話すこと', url:'' },
+        { title:'転倒や入院のあとに家が空きやすい理由', url:'' }
+      ],
+      '家族関係': [
+        { title:'何も決めていないと家族が困る', url:'' },
+        { title:'元気なうちの一言が家を守る', url:'' }
+      ]
+    };
+
+    function setMode(mode){
+      currentMode = mode;
+      document.getElementById('modeSelfBtn').className = mode === 'self' ? 'mode-btn active' : 'mode-btn';
+      document.getElementById('modeFamilyBtn').className = mode === 'family' ? 'mode-btn active' : 'mode-btn';
+    }
+
+    function startCheck(){
+      document.getElementById('startPage').className = 'card hidden';
+      document.getElementById('resultPage').className = 'hidden';
+      document.getElementById('questionPage').className = 'card';
+      currentIndex = 0;
+      renderQuestion();
+    }
+
+    function restartCheck(){
+      currentIndex = 0;
+      answers = new Array(30).fill(null);
+      latestResult = null;
+      document.getElementById('lineComment').value = '';
+      document.getElementById('copyMessage').textContent = '';
+      document.getElementById('resultPage').className = 'hidden';
+      document.getElementById('questionPage').className = 'card hidden';
+      document.getElementById('startPage').className = 'card';
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+
+    function renderQuestion(){
+      var q = QUESTIONS[currentIndex];
+      document.getElementById('progressText').textContent = (currentIndex + 1) + ' / ' + QUESTIONS.length;
+      document.getElementById('domainText').textContent = q.domain;
+      document.getElementById('riskChip').textContent = q.risk;
+      document.getElementById('importantChip').textContent = q.important ? '重要項目' : '通常項目';
+      document.getElementById('questionText').textContent = q.text;
+
+      var percent = (currentIndex / QUESTIONS.length) * 100;
+      document.getElementById('progressFill').style.width = percent + '%';
+
+      var grid = document.getElementById('answerGrid');
+      grid.innerHTML = '';
+
+      var yesBtn = document.createElement('button');
+      yesBtn.type = 'button';
+      yesBtn.className = answers[currentIndex] === 1 ? 'answer-btn active' : 'answer-btn';
+      yesBtn.innerHTML = 'はい<small>気になる / あてはまる</small>';
+      yesBtn.onclick = function(){
+        answers[currentIndex] = 1;
+        renderQuestion();
+      };
+
+      var noBtn = document.createElement('button');
+      noBtn.type = 'button';
+      noBtn.className = answers[currentIndex] === 0 ? 'answer-btn active' : 'answer-btn';
+      noBtn.innerHTML = 'いいえ<small>今のところ大丈夫</small>';
+      noBtn.onclick = function(){
+        answers[currentIndex] = 0;
+        renderQuestion();
+      };
+
+      grid.appendChild(yesBtn);
+      grid.appendChild(noBtn);
+
+      document.getElementById('prevBtn').disabled = currentIndex === 0;
+      document.getElementById('nextBtn').disabled = answers[currentIndex] === null;
+      document.getElementById('nextBtn').textContent = currentIndex === QUESTIONS.length - 1 ? '結果を見る' : '次へ';
+
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+
+    function prevQuestion(){
+      if(currentIndex > 0){
+        currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion(){
+      if(answers[currentIndex] === null) return;
+      if(currentIndex < QUESTIONS.length - 1){
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function getJudge(total){
+      for(var i = 0; i < JUDGE_MASTER.length; i++){
+        if(total >= JUDGE_MASTER[i].min && total <= JUDGE_MASTER[i].max){
+          return JUDGE_MASTER[i];
+        }
+      }
+      return JUDGE_MASTER[JUDGE_MASTER.length - 1];
+    }
+
+    function calculateResult(){
+      var total = 0;
+      var riskScores = {};
+      var concernMap = {};
+      var answerLines = [];
+      var topRisks = [];
+      var futureTexts = [];
+      var adviceTexts = [];
+      var videos = [];
+      var videoSeen = {};
+
+      for(var i = 0; i < QUESTIONS.length; i++){
+        riskScores[QUESTIONS[i].risk] = 0;
+      }
+
+      for(var j = 0; j < QUESTIONS.length; j++){
+        if(answers[j] !== 1) continue;
+
+        var q = QUESTIONS[j];
+        total += q.weight;
+        riskScores[q.risk] += q.weight;
+        answerLines.push('【' + q.domain + '】' + q.text);
+
+        if(q.important){
+          concernMap[q.concern] = true;
+        }
+      }
+
+      var judge = getJudge(total);
+
+      var sortedRisks = Object.keys(riskScores).sort(function(a, b){
+        return riskScores[b] - riskScores[a];
+      });
+
+      for(var k = 0; k < sortedRisks.length; k++){
+        if(riskScores[sortedRisks[k]] > 0){
+          topRisks.push(sortedRisks[k]);
+        }
+      }
+
+      topRisks = topRisks.slice(0, 3);
+
+      if(topRisks.length === 0){
+        topRisks = ['生活機能低下'];
+      }
+
+      for(var m = 0; m < topRisks.length; m++){
+        futureTexts.push(RISK_TEXTS[topRisks[m]].future);
+      }
+
+      adviceTexts.push('まずは地域包括支援センターに相談し、社会福祉士を中心に今の状況を整理します。');
+
+      var concernList = Object.keys(concernMap).slice(0, 5);
+      if(concernList.length === 0){
+        concernList.push('今のところ強く気になる項目は多くありません');
+      }
+
+      for(var n = 0; n < topRisks.length; n++){
+        var list = VIDEO_MAP[topRisks[n]] || [];
+        for(var p = 0; p < list.length; p++){
+          if(!videoSeen[list[p].title]){
+            videos.push(list[p]);
+            videoSeen[list[p].title] = true;
+          }
+        }
+      }
+
+      if(videos.length === 0){
+        videos.push({ title:'関連動画は準備中です', url:'' });
+      }
+
+      return {
+        total: total,
+        judgeText: judge.text,
+        judgeClass: judge.className,
+        riskLead: judge.lead,
+        specialConcerns: concernList,
+        futureTexts: uniqueList(futureTexts),
+        adviceTexts: adviceTexts,
+        flowList: SUPPORT_LINES,
+        answerLines: answerLines.length ? answerLines.slice(0, 10) : ['今のところ強い変化は多くありません。'],
+        videos: videos.slice(0, 6)
+      };
+    }
+
+    function uniqueList(arr){
+      var out = [];
+      var seen = {};
+      for(var i = 0; i < arr.length; i++){
+        if(!seen[arr[i]]){
+          out.push(arr[i]);
+          seen[arr[i]] = true;
+        }
+      }
+      return out;
+    }
+
+    function showResult(){
+      latestResult = calculateResult();
+
+      document.getElementById('questionPage').className = 'card hidden';
+      document.getElementById('resultPage').className = '';
+
+      var judgeEl = document.getElementById('judgeText');
+      judgeEl.textContent = latestResult.judgeText;
+      judgeEl.className = 'judge-badge ' + latestResult.judgeClass;
+      document.getElementById('riskLead').textContent = latestResult.riskLead;
+
+      renderPills('topDomains', latestResult.specialConcerns);
+      renderList('futureList', latestResult.futureTexts);
+      renderList('adviceList', latestResult.adviceTexts);
+      renderList('flowList', latestResult.flowList);
+      renderList('answerList', latestResult.answerLines);
+      renderVideos(latestResult.videos);
+
+      document.getElementById('lineComment').value = buildLineComment();
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+
+    function renderPills(id, items){
+      var el = document.getElementById(id);
+      el.innerHTML = '';
+      for(var i = 0; i < items.length; i++){
+        var span = document.createElement('span');
+        span.className = 'pill';
+        span.textContent = items[i];
+        el.appendChild(span);
+      }
+    }
+
+    function renderList(id, items){
+      var el = document.getElementById(id);
+      el.innerHTML = '';
+      for(var i = 0; i < items.length; i++){
+        var li = document.createElement('li');
+        li.textContent = items[i];
+        el.appendChild(li);
+      }
+    }
+
+    function renderVideos(videos){
+      var area = document.getElementById('videoArea');
+      area.innerHTML = '';
+
+      for(var i = 0; i < videos.length; i++){
+        var box = document.createElement('div');
+        box.className = 'video-card';
+
+        var title = document.createElement('div');
+        title.className = 'video-title';
+        title.textContent = videos[i].title;
+        box.appendChild(title);
+
+        if(videos[i].url){
+          var row = document.createElement('div');
+          row.className = 'nav-row';
+          var link = document.createElement('a');
+          link.className = 'link-btn secondary';
+          link.href = videos[i].url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = '動画を見る';
+          row.appendChild(link);
+          box.appendChild(row);
+        } else {
+          var note = document.createElement('div');
+          note.className = 'tiny';
+          note.textContent = 'リンクは準備中です。';
+          box.appendChild(note);
+        }
+
+        area.appendChild(box);
+      }
+    }
+
+    function buildLineComment(){
+      if(!latestResult) return '';
+
+      var lines = [];
+      lines.push('住まいと暮らしチェックの結果です。');
+      lines.push('');
+      lines.push('【チェックした立場】');
+      lines.push(currentMode === 'self' ? '本人として回答' : '家族として回答');
+      lines.push('');
+      lines.push('【総合判定】');
+      lines.push(latestResult.judgeText);
+      lines.push('');
+      lines.push('【特に気になる部分】');
+      for(var i = 0; i < latestResult.specialConcerns.length; i++){
+        lines.push('・' + latestResult.specialConcerns[i]);
+      }
+      lines.push('');
+      lines.push('【このままの見通し】');
+      for(var j = 0; j < latestResult.futureTexts.length; j++){
+        lines.push('・' + latestResult.futureTexts[j]);
+      }
+      lines.push('');
+      lines.push('【まずしてほしいこと】');
+      for(var k = 0; k < latestResult.adviceTexts.length; k++){
+        lines.push('・' + latestResult.adviceTexts[k]);
+      }
+      lines.push('');
+      lines.push('【必要に応じて考えたい支援】');
+      for(var m = 0; m < latestResult.flowList.length; m++){
+        lines.push('・' + latestResult.flowList[m]);
+      }
+
+      return lines.join('\n');
+    }
+
+    function copyLineComment(){
+      var textarea = document.getElementById('lineComment');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+
+      if(navigator.clipboard && window.isSecureContext){
+        navigator.clipboard.writeText(textarea.value).then(function(){
+          document.getElementById('copyMessage').textContent = 'コピーしました。LINEにそのまま貼り付けできます。';
+        }).catch(function(){
+          fallbackCopy();
+        });
+      } else {
+        fallbackCopy();
+      }
+
+      function fallbackCopy(){
+        var ok = false;
+        try{
+          ok = document.execCommand('copy');
+        }catch(e){
+          ok = false;
+        }
+        document.getElementById('copyMessage').textContent = ok ? 'コピーしました。LINEにそのまま貼り付けできます。' : 'コピーできませんでした。長押しで手動コピーしてください。';
+      }
+    }
+  </script>
+</body>
+</html>
